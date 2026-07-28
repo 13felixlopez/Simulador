@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Tiro Parabólico Pro - Física Interactiva</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- MathJax for Formulas -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- TOP HEADER -->
+        <header class="app-header">
+            <div class="logo-group">
+                <div class="logo-icon"><i class="fa-solid fa-person-cannon"></i></div>
+                <div>
+                    <h1>Simulador de Tiro Parabólico <span class="badge-pro">PRO MAX</span></h1>
+                    <p class="subtitle">Física interactiva, vectores, resistencia del aire y desafíos</p>
+                </div>
+            </div>
+
+            <!-- MODE SWITCHER & QUICK ACTIONS -->
+            <div class="header-actions">
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="lab"><i class="fa-solid fa-flask"></i> Laboratorio</button>
+                    <button class="mode-btn" data-mode="vectors"><i class="fa-solid fa-arrows-up-down-left-right"></i> Vectores & Fuerza</button>
+                    <button class="mode-btn" data-mode="compare"><i class="fa-solid fa-code-compare"></i> Comparador</button>
+                    <button class="mode-btn" data-mode="challenge"><i class="fa-solid fa-bullseye"></i> Modo Desafío 🎯</button>
+                </div>
+
+                <div class="tool-actions">
+                    <button id="guideModalBtn" class="icon-btn highlight" title="¿Cómo usar el simulador?"><i class="fa-solid fa-circle-question"></i> Guía Rápida</button>
+                    <button id="themeToggleBtn" class="icon-btn" title="Cambiar Tema (Oscuro/Claro)"><i class="fa-solid fa-moon"></i></button>
+                    <button id="soundToggleBtn" class="icon-btn active" title="Sonido On/Off"><i class="fa-solid fa-volume-high"></i></button>
+                    <button id="helpModalBtn" class="icon-btn" title="Fórmulas y Teoría"><i class="fa-solid fa-book-bookmark"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-content">
+            <!-- LEFT CONTROL PANEL -->
+            <aside class="control-panel">
+                <!-- PANEL TABS -->
+                <div class="panel-tabs">
+                    <button class="tab-btn active" data-tab="launch"><i class="fa-solid fa-rocket"></i> Tiro</button>
+                    <button class="tab-btn" data-tab="environment"><i class="fa-solid fa-wind"></i> Entorno</button>
+                    <button class="tab-btn" data-tab="vectors-tab"><i class="fa-solid fa-vector-square"></i> Visores</button>
+                    <button class="tab-btn" data-tab="theory-step-tab"><i class="fa-solid fa-calculator"></i> Cálculos</button>
+                    <button class="tab-btn" data-tab="experiments-tab"><i class="fa-solid fa-vial-circle-check"></i> Prácticas 🧪</button>
+                    <button class="tab-btn" data-tab="stats-tab"><i class="fa-solid fa-chart-line"></i> Gráficas</button>
+                </div>
+
+                <div class="tab-content-container">
+                    <!-- TAB 1: LAUNCH & OBJECT SETTINGS -->
+                    <div class="tab-page active" id="tab-launch">
+                        <!-- OBJECT SELECTOR -->
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-bowling-ball"></i> Objeto a Lanzar</span>
+                            </div>
+                            <div class="object-grid" id="objectSelector">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+
+                        <!-- QUICK AIR RESISTANCE TOGGLE CARD -->
+                        <div class="control-card highlight-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-wind"></i> Resistencia del Aire</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="quickAirToggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <span class="card-subtitle">Activa/Desactiva el rozamiento atmosférico para comparar el movimiento real vs ideal.</span>
+                        </div>
+
+                        <!-- LAUNCH CONTROLS -->
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-sliders"></i> Parámetros de Lanzamiento</span>
+                            </div>
+
+                            <!-- Speed -->
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <label for="speedSlider"><i class="fa-solid fa-gauge-high"></i> Velocidad Inicial ($v_0$)</label>
+                                    <span class="value-badge"><input type="number" id="speedInput" min="0" max="150" value="18" step="0.5"> m/s</span>
+                                </div>
+                                <input type="range" id="speedSlider" min="0" max="150" value="18" step="0.5">
+                            </div>
+
+                            <!-- Angle -->
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <label for="angleSlider"><i class="fa-solid fa-compass"></i> Ángulo de Tiro ($\theta$)</label>
+                                    <span class="value-badge"><input type="number" id="angleInput" min="-90" max="90" value="45" step="1"> °</span>
+                                </div>
+                                <input type="range" id="angleSlider" min="-90" max="90" value="45" step="1">
+                                <div class="quick-angle-buttons">
+                                    <button class="angle-preset" data-angle="0">0°</button>
+                                    <button class="angle-preset" data-angle="30">30°</button>
+                                    <button class="angle-preset" data-angle="45">45°</button>
+                                    <button class="angle-preset" data-angle="60">60°</button>
+                                    <button class="angle-preset" data-angle="75">75°</button>
+                                    <button class="angle-preset" data-angle="90">90°</button>
+                                </div>
+                            </div>
+
+                            <!-- Cannon Height -->
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <label for="heightSlider"><i class="fa-solid fa-arrows-up-to-line"></i> Altura Cañón ($y_0$)</label>
+                                    <span class="value-badge"><input type="number" id="heightInput" min="0" max="100" value="10" step="0.5"> m</span>
+                                </div>
+                                <input type="range" id="heightSlider" min="0" max="100" value="10" step="0.5">
+                            </div>
+
+                            <!-- Mass & Diameter -->
+                            <div class="two-col-inputs">
+                                <div class="input-group">
+                                    <label for="massInput"><i class="fa-solid fa-weight-hanging"></i> Masa ($m$)</label>
+                                    <div class="input-with-unit">
+                                        <input type="number" id="massInput" min="0.01" max="10000" value="17.6" step="0.1">
+                                        <span class="unit">kg</span>
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="diameterInput"><i class="fa-solid fa-circle-dot"></i> Diámetro ($d$)</label>
+                                    <div class="input-with-unit">
+                                        <input type="number" id="diameterInput" min="0.01" max="10" value="0.18" step="0.01">
+                                        <span class="unit">m</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ENVIRONMENT & ATMOSPHERE -->
+                    <div class="tab-page" id="tab-environment">
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-globe"></i> Gravedad ($g$)</span>
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <label for="gravitySlider">Aceleración Gravitatoria</label>
+                                    <span class="value-badge"><input type="number" id="gravityInput" min="0" max="30" value="9.81" step="0.01"> m/s²</span>
+                                </div>
+                                <input type="range" id="gravitySlider" min="0" max="30" value="9.81" step="0.01">
+                                <div class="presets-row">
+                                    <button class="preset-btn active" data-g="9.81">🌍 Tierra</button>
+                                    <button class="preset-btn" data-g="1.62">🌕 Luna</button>
+                                    <button class="preset-btn" data-g="3.71">🔴 Marte</button>
+                                    <button class="preset-btn" data-g="24.79">🪐 Júpiter</button>
+                                    <button class="preset-btn" data-g="0">🚀 0-G</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AIR RESISTANCE TOGGLE & PARAMS -->
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-wind"></i> Resistencia del Aire (Drag)</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="airResistanceToggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+
+                            <div id="airResistanceControls">
+                                <div class="input-group">
+                                    <div class="input-label-row">
+                                        <label for="dragCoeffSlider">Coeficiente de Arrastre ($C_d$)</label>
+                                        <span class="value-badge"><input type="number" id="dragCoeffInput" min="0" max="2" value="0.47" step="0.01"></span>
+                                    </div>
+                                    <input type="range" id="dragCoeffSlider" min="0" max="2" value="0.47" step="0.01">
+                                </div>
+
+                                <div class="input-group">
+                                    <div class="input-label-row">
+                                        <label for="airDensitySlider">Densidad del Aire ($\rho$)</label>
+                                        <span class="value-badge"><input type="number" id="airDensityInput" min="0" max="5" value="1.225" step="0.005"> kg/m³</span>
+                                    </div>
+                                    <input type="range" id="airDensitySlider" min="0" max="5" value="1.225" step="0.005">
+                                    <div class="presets-row">
+                                        <button class="preset-btn active" data-rho="1.225">Nivel del Mar</button>
+                                        <button class="preset-btn" data-rho="0.9">Monte Everest</button>
+                                        <button class="preset-btn" data-rho="0.02">Atmos. Marte</button>
+                                        <button class="preset-btn" data-rho="0">Vacío</button>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <div class="input-label-row">
+                                        <label for="windSlider"><i class="fa-solid fa-fan"></i> Viento Horizontal ($v_w$)</label>
+                                        <span class="value-badge"><input type="number" id="windInput" min="-50" max="50" value="0" step="1"> m/s</span>
+                                    </div>
+                                    <input type="range" id="windSlider" min="-50" max="50" value="0" step="1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: VECTORS & VISUAL OVERLAYS -->
+                    <div class="tab-page" id="tab-vectors-tab">
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-location-arrow"></i> Vectores de Velocidad</span>
+                            </div>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="showTotalVelVector" checked>
+                                    <span class="custom-checkbox"></span>
+                                    Vector Velocidad Total ($\vec{V}$)
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="showVelComponents" checked>
+                                    <span class="custom-checkbox"></span>
+                                    Componentes ($V_x$, $V_y$)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-weight-vector"></i> Vectores de Fuerza & Aceleración</span>
+                            </div>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="showForceVectors">
+                                    <span class="custom-checkbox"></span>
+                                    Fuerza Peso ($\vec{F}_g$) y F. Arrastre ($\vec{F}_d$)
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="showAccelVector">
+                                    <span class="custom-checkbox"></span>
+                                    Vector Aceleración Total ($\vec{a}$)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-eye"></i> Trazas y Herramientas</span>
+                            </div>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="showIdealTrajectory" checked>
+                                    <span class="custom-checkbox"></span>
+                                    Trayectoria Teórica Ideal (Sin Arrastre)
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="showTimeDots" checked>
+                                    <span class="custom-checkbox"></span>
+                                    Marcadores de Tiempo (Puntos cada 0.2s)
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="enableTapeMeasure" checked>
+                                    <span class="custom-checkbox"></span>
+                                    Cinta Métrica Interactiva 📏
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="enableProbeTool" checked>
+                                    <span class="custom-checkbox"></span>
+                                    Inspector / Lupa de Punto de Trayectoria 🔍
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: STEP-BY-STEP MATHEMATICAL CALCULATIONS -->
+                    <div class="tab-page" id="tab-theory-step-tab">
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-calculator"></i> Resolver Fórmulas Paso a Paso</span>
+                            </div>
+                            <div class="step-math-card" id="stepMathContent">
+                                <div class="math-step-item">
+                                    <div class="step-title">1. Componentes de Velocidad Inicial</div>
+                                    <div class="step-formula" id="mathStep1">$$v_{0x} = 18 \cdot \cos(45^\circ) = 12.73 \text{ m/s}$$<br>$$v_{0y} = 18 \cdot \sin(45^\circ) = 12.73 \text{ m/s}$$</div>
+                                </div>
+
+                                <div class="math-step-item">
+                                    <div class="step-title">2. Tiempo hasta el Punto Máximo (Apex)</div>
+                                    <div class="step-formula" id="mathStep2">$$t_{cima} = \frac{v_{0y}}{g} = \frac{12.73}{9.81} = 1.30 \text{ s}$$</div>
+                                </div>
+
+                                <div class="math-step-item">
+                                    <div class="step-title">3. Altura Máxima Teórica ($y_{max}$)</div>
+                                    <div class="step-formula" id="mathStep3">$$y_{max} = y_0 + \frac{v_{0y}^2}{2g} = 10 + \frac{12.73^2}{2 \cdot 9.81} = 18.25 \text{ m}$$</div>
+                                </div>
+
+                                <div class="math-step-item">
+                                    <div class="step-title">4. Tiempo de Vuelo Teórico ($t_{vuelo}$)</div>
+                                    <div class="step-formula" id="mathStep4">$$t_{vuelo} = \frac{12.73 + \sqrt{12.73^2 + 2(9.81)(10)}}{9.81} = 3.19 \text{ s}$$</div>
+                                </div>
+
+                                <div class="math-step-item">
+                                    <div class="step-title">5. Alcance Horizontal Teórico ($R$)</div>
+                                    <div class="step-formula" id="mathStep5">$$R = v_{0x} \cdot t_{vuelo} = 12.73 \cdot 3.19 = 40.61 \text{ m}$$</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-code-compare"></i> Comparativo Teórico vs Simulación Real</span>
+                            </div>
+                            <table class="theory-vs-real-table">
+                                <thead>
+                                    <tr>
+                                        <th>Métrica</th>
+                                        <th>Teórico (Sin Aire)</th>
+                                        <th>Simulado (Real)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Alcance ($R$)</td>
+                                        <td id="tValRange">40.61 m</td>
+                                        <td id="rValRange">35.20 m</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Altura Máx ($y_{max}$)</td>
+                                        <td id="tValMaxH">18.25 m</td>
+                                        <td id="rValMaxH">17.80 m</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tiempo Vuelo ($t$)</td>
+                                        <td id="tValTime">3.19 s</td>
+                                        <td id="rValTime">3.05 s</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: GUIDED PRACTICES & QUIZ -->
+                    <div class="tab-page" id="tab-experiments-tab">
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-flask-vial"></i> Prácticas Guiadas de Física</span>
+                            </div>
+                            <p class="card-desc">Selecciona un experimento interactivo para comprobar hipótesis físicas clave:</p>
+                            
+                            <div class="experiment-list">
+                                <div class="experiment-item">
+                                    <h4>🧪 1. El Ángulo de Máximo Alcance ($45^\circ$)</h4>
+                                    <p>Descubre qué ángulo alcanza la mayor distancia cuando $y_0 = 0$ en el vacío.</p>
+                                    <button class="exp-run-btn" data-exp="1">Ejecutar Experimento 1</button>
+                                </div>
+
+                                <div class="experiment-item">
+                                    <h4>🧪 2. Cañón de Galileo (Masa vs Gravedad)</h4>
+                                    <p>Demuestra que en el vacío un objeto liviano (béisbol) y uno pesado (carro) caen al mismo tiempo.</p>
+                                    <button class="exp-run-btn" data-exp="2">Ejecutar Experimento 2</button>
+                                </div>
+
+                                <div class="experiment-item">
+                                    <h4>🧪 3. Efecto Frenado de la Atmósfera</h4>
+                                    <p>Analiza cómo el aire deforma la parábola reduciendo el alcance y desplazando el pico a la izquierda.</p>
+                                    <button class="exp-run-btn" data-exp="3">Ejecutar Experimento 3</button>
+                                </div>
+
+                                <div class="experiment-item">
+                                    <h4>🧪 4. Lanzamiento desde Altura ($y_0 > 0$)</h4>
+                                    <p>Aprende por qué al lanzar desde una torre el ángulo óptimo cae por debajo de $45^\circ$ ($\approx 35^\circ-40^\circ$).</p>
+                                    <button class="exp-run-btn" data-exp="4">Ejecutar Experimento 4</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QUICK QUIZ -->
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-graduation-cap"></i> Cuestionario de Autoevaluación</span>
+                            </div>
+                            <div class="quiz-box" id="quizContainer">
+                                <div class="quiz-question" id="quizQuestionText">¿En qué punto de la trayectoria parabólica la velocidad vertical ($v_y$) es exactamente cero?</div>
+                                <div class="quiz-options" id="quizOptions">
+                                    <button class="quiz-opt-btn" data-correct="false">A) En el punto de salida</button>
+                                    <button class="quiz-opt-btn" data-correct="true">B) En el punto de altura máxima (Apex)</button>
+                                    <button class="quiz-opt-btn" data-correct="false">C) Justo al impactar contra el suelo</button>
+                                </div>
+                                <div class="quiz-feedback hidden" id="quizFeedback"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 6: CHARTS & ANALYTICS -->
+                    <div class="tab-page" id="tab-stats-tab">
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-chart-area"></i> Gráfico de Energías en Tiempo Real</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="energyChartCanvas"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fa-solid fa-chart-line"></i> Gráfico de Altura vs Tiempo</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="heightTimeChartCanvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN SIMULATION DISPLAY (CANVAS AREA) -->
+            <main class="sim-viewport">
+                <!-- CHALLENGE HUD BANNER (Active only in challenge mode) -->
+                <div class="challenge-hud-banner hidden" id="challengeHudBanner">
+                    <div class="challenge-hud-info">
+                        <span class="challenge-level-tag" id="chHudLevelTag">Nivel 1</span>
+                        <div class="challenge-hud-text">
+                            <strong id="chHudTitle">🎯 Diana a Distancia Fija</strong>
+                            <p id="chHudGoal">Acierta a la diana a 42.5m de distancia</p>
+                        </div>
+                    </div>
+                    <div class="challenge-hud-stats">
+                        <span><i class="fa-solid fa-crosshairs"></i> Intentos: <strong id="chHudAttempts">0</strong></span>
+                        <span><i class="fa-solid fa-trophy"></i> Puntos: <strong id="chHudScore">0</strong></span>
+                        <button id="exitChallengeBtn" class="small-btn"><i class="fa-solid fa-xmark"></i> Salir del Desafío</button>
+                    </div>
+                </div>
+
+                <!-- TOP HUD STATS OVERLAY -->
+                <div class="hud-stats-bar">
+                    <div class="hud-item">
+                        <span class="hud-label">Tiempo Total</span>
+                        <div class="hud-dual-values">
+                            <span class="hud-value real" id="hudTime">0.00 s</span>
+                            <span class="hud-value theory" id="hudTimeTheory" title="Valor Teórico Ideal en Vacío">/ 0.00s (Teór)</span>
+                        </div>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">Alcance ($x$)</span>
+                        <div class="hud-dual-values">
+                            <span class="hud-value real" id="hudRange">0.00 m</span>
+                            <span class="hud-value theory" id="hudRangeTheory" title="Valor Teórico Ideal en Vacío">/ 0.00m (Teór)</span>
+                        </div>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">Altura Max ($y_{max}$)</span>
+                        <div class="hud-dual-values">
+                            <span class="hud-value real" id="hudMaxHeight">0.00 m</span>
+                            <span class="hud-value theory" id="hudMaxHeightTheory" title="Valor Teórico Ideal en Vacío">/ 0.00m (Teór)</span>
+                        </div>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">Velocidad Actual</span>
+                        <span class="hud-value real" id="hudSpeed">0.00 m/s</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">Energía Mecánica</span>
+                        <span class="hud-value real" id="hudEnergy">0.00 J</span>
+                    </div>
+                </div>
+
+                <!-- CANVAS CONTAINER -->
+                <div class="canvas-wrapper" id="canvasWrapper">
+                    <canvas id="simCanvas"></canvas>
+
+                    <!-- FLOATING PROBE TOOL OVERLAY INFOCARD -->
+                    <div class="probe-card hidden" id="probeCard">
+                        <div class="probe-header">
+                            <span><i class="fa-solid fa-magnifying-glass-location"></i> Inspector de Trayectoria</span>
+                            <button id="closeProbeBtn">&times;</button>
+                        </div>
+                        <div class="probe-grid">
+                            <div><strong>Tiempo ($t$):</strong> <span id="probeTime">-</span> s</div>
+                            <div><strong>Distancia ($x$):</strong> <span id="probeX">-</span> m</div>
+                            <div><strong>Altura ($y$):</strong> <span id="probeY">-</span> m</div>
+                            <div><strong>Velocidad ($v$):</strong> <span id="probeVel">-</span> m/s</div>
+                            <div><strong>Ángulo ($\theta$):</strong> <span id="probeAngle">-</span>°</div>
+                            <div><strong>E. Cinética:</strong> <span id="probeEk">-</span> J</div>
+                            <div><strong>E. Potencial:</strong> <span id="probeEp">-</span> J</div>
+                            <div><strong>Pérdida Drag:</strong> <span id="probeEdrag">-</span> J</div>
+                        </div>
+                    </div>
+
+                    <!-- TARGET SCORE HIGHLIGHT -->
+                    <div class="target-popup hidden" id="targetHitPopup">
+                        <div class="hit-stars">⭐⭐⭐</div>
+                        <div class="hit-title">¡BLANCO LOGRADO!</div>
+                        <div class="hit-score" id="hitScoreText">+100 Puntos</div>
+                    </div>
+                </div>
+
+                <!-- BOTTOM PLAYBACK & ZOOM CONTROLS -->
+                <div class="playback-bar">
+                    <div class="playback-main-btns">
+                        <button id="fireBtn" class="action-btn fire"><i class="fa-solid fa-play"></i> LANZAR</button>
+                        <button id="pauseBtn" class="action-btn pause" disabled><i class="fa-solid fa-pause"></i> PAUSAR</button>
+                        <button id="stepBtn" class="action-btn step" title="Avanzar 1 Paso (0.02s)"><i class="fa-solid fa-forward-step"></i> PASO</button>
+                        <button id="clearBtn" class="action-btn clear" title="Limpiar Rastro"><i class="fa-solid fa-eraser"></i> LIMPIAR</button>
+                        <button id="resetBtn" class="action-btn reset" title="Restablecer Posición"><i class="fa-solid fa-rotate-left"></i> REINICIAR</button>
+                    </div>
+
+                    <div class="playback-speed-controls">
+                        <span class="speed-label"><i class="fa-solid fa-gauge"></i> Velocidad Sim:</span>
+                        <button class="speed-btn" data-speed="0.1">0.1x</button>
+                        <button class="speed-btn" data-speed="0.25">0.25x</button>
+                        <button class="speed-btn active" data-speed="1.0">1.0x (Normal)</button>
+                        <button class="speed-btn" data-speed="2.0">2.0x</button>
+                    </div>
+
+                    <div class="zoom-controls">
+                        <button id="zoomOutBtn" class="icon-btn" title="Alejar"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                        <button id="zoomResetBtn" class="icon-btn" title="Restablecer Zoom"><i class="fa-solid fa-expand"></i></button>
+                        <button id="zoomInBtn" class="icon-btn" title="Acercar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- CHALLENGE MODE MODAL / PANEL -->
+    <div class="modal-overlay hidden" id="challengeModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>🎯 Modo Desafío de Tiro de Precisión</h2>
+                <button class="close-modal-btn" id="closeChallengeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>¡Demuestra tus conocimientos de física parabólica! Configura los parámetros adecuados para derribar el diana objetivo o esquivar los obstáculos.</p>
+                <div class="challenge-cards-grid">
+                    <div class="challenge-card" data-level="1">
+                        <div class="level-badge">Nivel 1</div>
+                        <h3>🎯 Diana Simple</h3>
+                        <p>Ajusta el ángulo y la velocidad para acertar en la diana situada a una distancia aleatoria.</p>
+                        <button class="start-level-btn" data-level="1">Jugar Nivel 1</button>
+                    </div>
+                    <div class="challenge-card" data-level="2">
+                        <div class="level-badge">Nivel 2</div>
+                        <h3>🏰 Sobre la Muralla</h3>
+                        <p>Supera un muro de 25 metros de altura situado en medio del recorrido y acierta al objetivo.</p>
+                        <button class="start-level-btn" data-level="2">Jugar Nivel 2</button>
+                    </div>
+                    <div class="challenge-card" data-level="3">
+                        <div class="level-badge">Nivel 3</div>
+                        <h3>💨 Huracán de Viento</h3>
+                        <p>Calcula el tiro considerando un fuerte viento en contra (-20 m/s) y resistencia del aire.</p>
+                        <button class="start-level-btn" data-level="3">Jugar Nivel 3</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHALLENGE RESULT / VICTORY MODAL -->
+    <div class="modal-overlay hidden" id="challengeVictoryModal">
+        <div class="modal-card victory-card">
+            <div class="victory-header">
+                <div class="victory-icon" id="victoryIcon">🎉</div>
+                <h2 id="victoryTitle">¡NIVEL COMPLETADO!</h2>
+                <div class="stars-rating" id="victoryStars">⭐⭐⭐</div>
+            </div>
+            <div class="modal-body text-center">
+                <p id="victoryFeedbackMsg">¡Excelente precisión! Lograste dar justo en el centro de la diana.</p>
+                <div class="victory-stats-box">
+                    <div><span>Distancia al blanco:</span> <strong id="vStatDist">0.2 m</strong></div>
+                    <div><span>Intentos utilizados:</span> <strong id="vStatAttempts">1</strong></div>
+                    <div><span>Puntuación obtenida:</span> <strong id="vStatScore">+1000 Pts</strong></div>
+                </div>
+                <div class="victory-actions">
+                    <button id="retryLevelBtn" class="action-btn step"><i class="fa-solid fa-rotate-left"></i> Reintentar Nivel</button>
+                    <button id="nextLevelBtn" class="action-btn fire"><i class="fa-solid fa-forward"></i> Siguiente Nivel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK USER GUIDE & TUTORIAL MODAL -->
+    <div class="modal-overlay hidden" id="guideModal">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <h2>📖 Guía de Uso del Simulador - Paso a Paso</h2>
+                <button class="close-modal-btn" id="closeGuideModalBtn">&times;</button>
+            </div>
+            <div class="modal-body tutorial-body">
+                <div class="tutorial-step">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h3>🚀 ¿Cómo configurar y realizar un lanzamiento?</h3>
+                        <p>En el panel izquierdo (pestaña <strong>Lanzamiento</strong>):</p>
+                        <ul>
+                            <li>Elige un <strong>Objeto</strong> (Bala de Cañón, Béisbol, Piano, Persona, etc.).</li>
+                            <li>Ajusta la <b>Velocidad Inicial</b> ($v_0$) y el <b>Ángulo de Tiro</b> ($\theta$).</li>
+                            <li>Modifica la <b>Altura del Cañón</b> ($y_0$) si deseas disparar desde una plataforma elevada.</li>
+                            <li>Presiona el botón verde <strong><i class="fa-solid fa-play"></i> LANZAR</strong> abajo para iniciar el movimiento.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h3>🎯 ¿Cómo funciona el Modo Desafío?</h3>
+                        <p>Haz clic en el botón superior <strong><i class="fa-solid fa-bullseye"></i> Modo Desafío</strong>:</p>
+                        <ul>
+                            <li>Selecciona un nivel (Diana Fija, Sobre la Muralla, Huracán de Viento, Gravedad Lunar).</li>
+                            <li>En la parte superior verás la **Barra de Objetivo** con la distancia a acertar e intentos.</li>
+                            <li>Calcula el ángulo y velocidad necesarios teniendo en cuenta la altura y obstáculos.</li>
+                            <li>¡Al acertar recibirás una **calificación de 1 a 3 estrellas ⭐** y puntos según tu precisión!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h3>📐 ¿Cómo usar la Cinta Métrica y la Lupa Inspector?</h3>
+                        <p>En la pestaña <strong>Visores</strong> puedes activar:</p>
+                        <ul>
+                            <li><b>Cinta Métrica 📏:</b> Haz clic y arrastra los extremos circulares en la pantalla para medir distancias exactas y calcular $\Delta x$, $\Delta y$.</li>
+                            <li><b>Lupa Inspector 🔍:</b> Arrastra la lupa sobre cualquier punto de la curva recorrida para inspeccionar el tiempo ($t$), la posición ($x,y$), la velocidad instantánea y la energía.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="step-num">4</div>
+                    <div class="step-content">
+                        <h3>💨 ¿Cómo experimentar con el aire y la gravedad?</h3>
+                        <p>En la pestaña <strong>Entorno</strong>:</p>
+                        <ul>
+                            <li>Cambia la <b>Gravedad</b> a la Luna ($1.62 \text{ m/s}^2$) o Marte ($3.71 \text{ m/s}^2$).</li>
+                            <li>Activa/Desactiva la <b>Resistencia del Aire</b> para comparar el tiro parabólico perfecto contra el movimiento real con fricción y viento.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORMULAS & THEORY MODAL -->
+    <div class="modal-overlay hidden" id="helpModal">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <h2>📚 Guía Didáctica & Ecuaciones del Movimiento Parabólico</h2>
+                <button class="close-modal-btn" id="closeHelpModalBtn">&times;</button>
+            </div>
+            <div class="modal-body math-guide">
+                <div class="math-section">
+                    <h3>1. Ecuaciones Cinemáticas Ideales (Sin Resistencia del Aire)</h3>
+                    <div class="formula-box">
+                        <p><strong>Descomposición Inicial de Velocidad:</strong></p>
+                        $$v_{0x} = v_0 \cdot \cos(\theta), \quad v_{0y} = v_0 \cdot \sin(\theta)$$
+                        <p><strong>Posición en función del tiempo \(t\):</strong></p>
+                        $$x(t) = x_0 + v_{0x} \cdot t$$
+                        $$y(t) = y_0 + v_{0y} \cdot t - \frac{1}{2} g t^2$$
+                        <p><strong>Tiempo de Vuelo ($y_0 = 0$):</strong></p>
+                        $$t_{vuelo} = \frac{2 v_0 \sin(\theta)}{g}$$
+                        <p><strong>Alcance Máximo ($R$) y Altura Máxima ($H_{max}$):</strong></p>
+                        $$R = \frac{v_0^2 \sin(2\theta)}{g}, \quad H_{max} = y_0 + \frac{v_0^2 \sin^2(\theta)}{2g}$$
+                    </div>
+                </div>
+
+                <div class="math-section">
+                    <h3>2. Movimiento Real con Resistencia del Aire (Arrastre Quadrático)</h3>
+                    <div class="formula-box">
+                        <p>La fuerza de arrastre aerodinámico \(\vec{F}_d\) se opone siempre a la dirección de la velocidad vectorial \(\vec{v}\):</p>
+                        $$\vec{F}_d = -\frac{1}{2} \rho C_d A |\vec{v}| \vec{v}$$
+                        <p>Donde:</p>
+                        <ul>
+                            <li>\(\rho\): Densidad del fluido (aire \(\approx 1.225 \, \text{kg/m}^3\))</li>
+                            <li>\(C_d\): Coeficiente de arrastre aerodinámico (esfera \(\approx 0.47\))</li>
+                            <li>\(A = \pi (d/2)^2\): Área transversal expuesta</li>
+                        </ul>
+                        <p><strong>Ecuaciones Diferenciales Integradas por Euler-Kutta:</strong></p>
+                        $$a_x = -\frac{F_{d,x}}{m} + a_{viento}, \quad a_y = -g - \frac{F_{d,y}}{m}$$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS SCRIPTS -->
+    <script src="js/audio.js"></script>
+    <script src="js/objects.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
