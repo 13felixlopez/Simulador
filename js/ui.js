@@ -364,29 +364,52 @@ class UIController {
             this.soundToggleBtn.classList.toggle('active', audioEngine.enabled);
         });
 
-        // Canvas Mouse Dragging (For Tape Measure, Target & Probe)
+        // Mobile Drawer Panel Toggle
+        const mobilePanelToggle = document.getElementById('mobilePanelToggle');
+        const controlPanel = document.getElementById('controlPanel');
+        const mobileToggleChevron = document.getElementById('mobileToggleChevron');
+
+        if (mobilePanelToggle && controlPanel) {
+            mobilePanelToggle.addEventListener('click', () => {
+                controlPanel.classList.toggle('collapsed');
+                const isCollapsed = controlPanel.classList.contains('collapsed');
+                if (mobileToggleChevron) {
+                    mobileToggleChevron.className = isCollapsed ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+                }
+            });
+        }
+
+        // Canvas Touch & Mouse Drag Events
         this.bindCanvasMouseEvents();
     }
 
     bindCanvasMouseEvents() {
         const canvas = this.renderer.canvas;
 
-        canvas.addEventListener('mousedown', (e) => {
+        const getCoords = (e) => {
             const rect = canvas.getBoundingClientRect();
-            const mouseSx = e.clientX - rect.left;
-            const mouseSy = e.clientY - rect.top;
-            const world = this.renderer.screenToWorld(mouseSx, mouseSy);
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                sx: clientX - rect.left,
+                sy: clientY - rect.top
+            };
+        };
+
+        const handleStart = (e) => {
+            const { sx, sy } = getCoords(e);
+            const world = this.renderer.screenToWorld(sx, sy);
 
             // Check if clicking Tape Handles
             if (this.renderer.tape.active) {
                 const p1Pos = this.renderer.worldToScreen(this.renderer.tape.p1.x, this.renderer.tape.p1.y);
                 const p2Pos = this.renderer.worldToScreen(this.renderer.tape.p2.x, this.renderer.tape.p2.y);
 
-                if (Math.hypot(mouseSx - p1Pos.sx, mouseSy - p1Pos.sy) < 15) {
+                if (Math.hypot(sx - p1Pos.sx, sy - p1Pos.sy) < 25) {
                     this.renderer.tape.dragging = 'p1';
                     return;
                 }
-                if (Math.hypot(mouseSx - p2Pos.sx, mouseSy - p2Pos.sy) < 15) {
+                if (Math.hypot(sx - p2Pos.sx, sy - p2Pos.sy) < 25) {
                     this.renderer.tape.dragging = 'p2';
                     return;
                 }
@@ -395,7 +418,7 @@ class UIController {
             // Check Target Drag
             if (this.renderer.target.active) {
                 const targetPos = this.renderer.worldToScreen(this.renderer.target.x, this.renderer.target.y);
-                if (Math.hypot(mouseSx - targetPos.sx, mouseSy - targetPos.sy) < 30) {
+                if (Math.hypot(sx - targetPos.sx, sy - targetPos.sy) < 35) {
                     this.renderer.target.dragging = true;
                     return;
                 }
@@ -404,7 +427,7 @@ class UIController {
             // Probe Drag
             if (this.renderer.probe.active) {
                 const probePos = this.renderer.worldToScreen(this.renderer.probe.x, this.renderer.probe.y);
-                if (Math.hypot(mouseSx - probePos.sx, mouseSy - probePos.sy) < 30) {
+                if (Math.hypot(sx - probePos.sx, sy - probePos.sy) < 35) {
                     this.renderer.probe.dragging = true;
                     return;
                 }
@@ -412,15 +435,16 @@ class UIController {
 
             // Default Camera Pan
             this.renderer.isPanning = true;
-            this.renderer.panStartX = mouseSx - this.renderer.offsetX;
-            this.renderer.panStartY = mouseSy - this.renderer.offsetY;
-        });
+            this.renderer.panStartX = sx - this.renderer.offsetX;
+            this.renderer.panStartY = sy - this.renderer.offsetY;
+        };
 
-        canvas.addEventListener('mousemove', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const mouseSx = e.clientX - rect.left;
-            const mouseSy = e.clientY - rect.top;
-            const world = this.renderer.screenToWorld(mouseSx, mouseSy);
+        const handleMove = (e) => {
+            if (!this.renderer.tape.dragging && !this.renderer.target.dragging && !this.renderer.probe.dragging && !this.renderer.isPanning) return;
+            if (e.cancelable) e.preventDefault();
+
+            const { sx, sy } = getCoords(e);
+            const world = this.renderer.screenToWorld(sx, sy);
 
             if (this.renderer.tape.dragging === 'p1') {
                 this.renderer.tape.p1 = { x: Math.max(0, world.wx), y: Math.max(0, world.wy) };
@@ -433,17 +457,25 @@ class UIController {
                 this.renderer.probe.y = Math.max(0, world.wy);
                 this.updateProbeCard();
             } else if (this.renderer.isPanning) {
-                this.renderer.offsetX = mouseSx - this.renderer.panStartX;
-                this.renderer.offsetY = mouseSy - this.renderer.panStartY;
+                this.renderer.offsetX = sx - this.renderer.panStartX;
+                this.renderer.offsetY = sy - this.renderer.panStartY;
             }
-        });
+        };
 
-        canvas.addEventListener('mouseup', () => {
+        const handleEnd = () => {
             this.renderer.tape.dragging = null;
             this.renderer.target.dragging = false;
             this.renderer.probe.dragging = false;
             this.renderer.isPanning = false;
-        });
+        };
+
+        canvas.addEventListener('mousedown', handleStart);
+        canvas.addEventListener('mousemove', handleMove);
+        canvas.addEventListener('mouseup', handleEnd);
+
+        canvas.addEventListener('touchstart', handleStart, { passive: false });
+        canvas.addEventListener('touchmove', handleMove, { passive: false });
+        canvas.addEventListener('touchend', handleEnd);
 
         // Wheel Zooming
         canvas.addEventListener('wheel', (e) => {

@@ -1313,3 +1313,220 @@ input:checked + .slider:before { transform: translateX(18px); }
     color: var(--accent-red);
     border: 1px solid var(--accent-red);
 }
+
+/* ==========================================================================
+   MOBILE & RESPONSIVE DESIGN STYLES (Screen Widths <= 900px and <= 600px)
+   ========================================================================== */
+
+.mobile-panel-header {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    /* Header Responsive Layout */
+    .app-header {
+        height: auto;
+        min-height: 56px;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .logo-group {
+        gap: 8px;
+    }
+
+    .logo-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .logo-group h1 {
+        font-size: 1rem;
+    }
+
+    .subtitle {
+        display: none; /* Hide subtitle on mobile for space */
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .mode-selector {
+        flex: 1;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 2px;
+    }
+
+    .mode-btn {
+        padding: 5px 10px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    .icon-btn.highlight {
+        padding: 0 8px;
+        font-size: 0.75rem;
+    }
+
+    /* Main Container Split: Stack Canvas Viewport on top, Controls on bottom */
+    .main-content {
+        flex-direction: column-reverse;
+        height: calc(100vh - 100px);
+        position: relative;
+    }
+
+    /* Simulation Canvas Viewport takes Hero top space */
+    .sim-viewport {
+        flex: 1;
+        min-height: 50vh;
+    }
+
+    /* Control Panel Drawer at Bottom */
+    .control-panel {
+        width: 100%;
+        height: 45vh;
+        max-height: 70vh;
+        border-right: none;
+        border-top: 1px solid var(--bg-card-border);
+        transition: height 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .control-panel.collapsed {
+        height: 42px !important;
+        overflow: hidden;
+    }
+
+    .mobile-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        background: rgba(0, 0, 0, 0.4);
+        border-bottom: 1px solid var(--bg-card-border);
+        font-family: var(--font-heading);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--accent-blue);
+        cursor: pointer;
+    }
+
+    .panel-tabs {
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .tab-btn {
+        padding: 8px 12px;
+        font-size: 0.72rem;
+    }
+
+    /* HUD Stats Bar Responsive Grid */
+    .hud-stats-bar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .hud-item {
+        padding: 6px 8px;
+        border-radius: var(--border-radius-sm);
+    }
+
+    .hud-label {
+        font-size: 0.6rem;
+    }
+
+    .hud-value {
+        font-size: 0.85rem;
+    }
+
+    .hud-value.theory {
+        font-size: 0.65rem;
+    }
+
+    /* Bottom Playback Control Bar Responsive */
+    .playback-bar {
+        height: auto;
+        padding: 8px 12px;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .playback-main-btns {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .action-btn {
+        height: 36px;
+        padding: 0 12px;
+        font-size: 0.78rem;
+    }
+
+    .playback-speed-controls {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .zoom-controls {
+        display: none; /* Pinch zoom / canvas wheel handles zoom on touch */
+    }
+
+    /* Object Selector Grid on Mobile */
+    .object-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+    }
+
+    .object-item {
+        padding: 6px 2px;
+    }
+
+    .object-icon {
+        font-size: 1.1rem;
+    }
+
+    .object-name {
+        font-size: 0.62rem;
+    }
+
+    /* Modals Responsive */
+    .modal-card, .modal-card.wide {
+        width: 95vw;
+        max-height: 88vh;
+    }
+
+    .challenge-cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .probe-card {
+        top: 70px;
+        right: 8px;
+        width: 190px;
+        font-size: 0.72rem;
+        padding: 8px;
+    }
+}
+
+@media (max-width: 500px) {
+    .hud-stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .object-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
